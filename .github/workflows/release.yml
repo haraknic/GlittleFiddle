@@ -13,6 +13,7 @@ jobs:
         with: { go-version: '1.23.x', cache: true }
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
+      - run: choco install nsis -y --no-progress
       - run: npm install
       - run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.10.2
       - run: wails build -platform windows/amd64 -nsis -clean
