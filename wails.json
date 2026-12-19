@@ -1,0 +1,17 @@
+{
+  "name": "GlittleFiddle",
+  "outputfilename": "GlittleFiddle",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "http://localhost:5173",
+  "frontend:dir": ".",
+  "Info": {
+    "companyName": "GlittleFiddle contributors",
+    "productName": "GlittleFiddle",
+    "productVersion": "0.1.0",
+    "copyright": "Copyright 2026 GlittleFiddle contributors",
+    "comments": "A text manipulation workbench"
+  },
+  "author": { "name": "GlittleFiddle contributors", "email": "" }
+}
