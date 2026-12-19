@@ -43,3 +43,24 @@ func TestSampleModes(t *testing.T) {
 		t.Fatalf("%q %v", got, err)
 	}
 }
+func TestFuzzySearchAndUnicodeInspection(t *testing.T) {
+	got, err := Apply("harbor\nharbour\ncompletely different", "fuzzy-filter", "0.8|harbor")
+	if err != nil || got != "harbor\nharbour" {
+		t.Fatalf("fuzzy result %q err %v", got, err)
+	}
+	inspection, err := Apply("Aé", "inspect", "")
+	if err != nil || inspection != "\"A\"\tU+0041\t41\n\"é\"\tU+00E9\tC3 A9" {
+		t.Fatalf("inspection %q err %v", inspection, err)
+	}
+}
+
+func TestUnicodeNormalization(t *testing.T) {
+	got, err := Apply("cafe\u0301", "normalize", "")
+	if err != nil || got != "café" {
+		t.Fatalf("NFC %q err %v", got, err)
+	}
+	got, err = Apply("café", "remove-accents", "")
+	if err != nil || got != "cafe" {
+		t.Fatalf("accent removal %q err %v", got, err)
+	}
+}

@@ -2,6 +2,7 @@ package textops
 
 import (
 	"fmt"
+	"golang.org/x/text/unicode/norm"
 	"math/rand"
 	"regexp"
 	"sort"
@@ -70,6 +71,22 @@ func Apply(input, op, value string) (string, error) {
 			}
 		}
 		lines = out
+	case "fuzzy-filter":
+		parts := strings.SplitN(value, "|", 2)
+		if len(parts) != 2 {
+			return "", fmt.Errorf("enter similarity|search text, for example 0.75|hello")
+		}
+		threshold, err := strconv.ParseFloat(parts[0], 64)
+		if err != nil || threshold < 0 || threshold > 1 {
+			return "", fmt.Errorf("similarity must be between 0 and 1")
+		}
+		out := lines[:0]
+		for _, line := range lines {
+			if fuzzySimilarity(line, parts[1]) >= threshold {
+				out = append(out, line)
+			}
+		}
+		lines = out
 	case "replace":
 		parts := strings.SplitN(value, "=>", 2)
 		if len(parts) != 2 {
@@ -97,6 +114,19 @@ func Apply(input, op, value string) (string, error) {
 			}
 			return r
 		}, input)
+		lines = strings.Split(input, "\n")
+	case "inspect":
+		lines = inspect(input)
+	case "normalize":
+		input = norm.NFC.String(input)
+		lines = strings.Split(input, "\n")
+	case "remove-accents":
+		input = norm.NFC.String(strings.Map(func(r rune) rune {
+			if unicode.Is(unicode.Mn, r) {
+				return -1
+			}
+			return r
+		}, norm.NFD.String(input)))
 		lines = strings.Split(input, "\n")
 	case "unique-sort":
 		lines = unique(lines)
@@ -387,6 +417,49 @@ func compareLines(left, right []string) []string {
 		} else {
 			out = append(out, "- "+left[i], "+ "+right[i])
 		}
+	}
+	return out
+}
+
+func fuzzySimilarity(a, b string) float64 {
+	aa, bb := []rune(strings.ToLower(a)), []rune(strings.ToLower(b))
+	if len(bb) == 0 {
+		return 0
+	}
+	if strings.Contains(string(aa), string(bb)) {
+		return 1
+	}
+	if len(aa) == 0 {
+		return 0
+	}
+	previous := make([]int, len(bb)+1)
+	for j := range previous {
+		previous[j] = j
+	}
+	for i, ra := range aa {
+		current := make([]int, len(bb)+1)
+		current[0] = i + 1
+		for j, rb := range bb {
+			cost := 0
+			if ra != rb {
+				cost = 1
+			}
+			current[j+1] = min(previous[j+1]+1, current[j]+1, previous[j]+cost)
+		}
+		previous = current
+	}
+	distance := previous[len(bb)]
+	denominator := len(aa)
+	if len(bb) > denominator {
+		denominator = len(bb)
+	}
+	return 1 - float64(distance)/float64(denominator)
+}
+func inspect(input string) []string {
+	out := make([]string, 0, len([]rune(input)))
+	for _, r := range input {
+		raw := []byte(string(r))
+		out = append(out, fmt.Sprintf("%q\tU+%04X\t%s", string(r), r, fmt.Sprintf("% X", raw)))
 	}
 	return out
 }
