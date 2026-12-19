@@ -13,10 +13,10 @@ Run `npm install`, then `wails dev`. Build with `wails build`.
 
 ## Text tools
 
-Trim, change case, deduplicate, naturally sort, filter by regular expression, replace, add prefixes and suffixes, mask, clean invisible characters, extract columns, pad and truncate lines, chunk, sample, analyze frequency, apply templates, transpose, escape and unescape, compare blocks, and find shared or unique lines. Add operations to a pipeline, toggle steps, run on selected text, and keep a working session across restarts.
+Trim, change case, exact and approximate search, deduplicate, naturally sort, filter with regular expressions, replace, add prefixes and suffixes, mask, clean invisible characters, inspect and normalize Unicode, remove accents, extract columns, pad and truncate lines, chunk, sample, analyze frequency, apply templates, transpose, escape and unescape, compare blocks, and find shared or unique lines. Add operations to a pipeline, toggle or reorder steps, run on selected text, and keep a working session across restarts.
 
 ## Releases
 
-Pushing a `vX.Y.Z` tag builds a Windows NSIS setup installer and a Linux AppImage. Stable GitHub releases are checked at startup. A Windows installer runs in the standard Program Files location; session data stays in the WebView user profile.
+Pushing a `vX.Y.Z` tag runs the Go unit suite, then builds a Windows NSIS setup installer and a Linux AppImage. The Windows setup closes an existing GlittleFiddle process before replacing its installed files; session data stays in the WebView user profile. Stable GitHub releases are checked at startup.
 
-The first public milestone is `0.1.0`. Fuzzy search, Unicode normalization, plugin imports, and richer editor features remain on the roadmap.
+This is an early `0.1.0` milestone. Fuzzy deduplication, importable plugins, multiple document tabs, richer regex match views, and remaining selection and pipeline features are still in progress.

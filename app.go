@@ -15,7 +15,9 @@ type App struct {
 	Version string
 }
 
-func NewApp() *App                         { return &App{Version: "0.1.0"} }
+var appVersion = "0.1.0"
+
+func NewApp() *App                         { return &App{Version: appVersion} }
 func (a *App) startup(ctx context.Context) { a.ctx = ctx }
 func (a *App) Transform(input, op, value string) (string, error) {
 	return textops.Apply(input, op, value)
